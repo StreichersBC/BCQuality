@@ -1,15 +1,14 @@
-codeunit 50903 "SubTBSalesLinePTE"
+codeunit 50903 "SubTBItemPTE"
 {
     SingleInstance = true;
 
-    [EventSubscriber(ObjectType::Table, Database::"Sales Line", OnAfterValidateEvent, Quantity, false, false)]
-    local procedure OnAfterValidateQuantityPTE(var Rec: Record "Sales Line")
+    [EventSubscriber(ObjectType::Table, Database::Item, OnAfterDeleteEvent, '', false, false)]
+    local procedure OnAfterDeleteItemPTE(var Rec: Record Item)
     var
-        SalesLineLogPTE: Record "Sales Line Log PTE";
+        FreightSurchargePTE: Record "Freight Surcharge PTE";
     begin
-        // No IsTemporary guard: a temporary Sales Line used by a preview writes a log entry.
-        SalesLineLogPTE.Init();
-        SalesLineLogPTE."Document No." := Rec."Document No.";
-        SalesLineLogPTE.Insert(true);
+        // No IsTemporary guard: deleting a temporary Item deletes real Freight Surcharge rows.
+        FreightSurchargePTE.SetRange("Freight Item No.", Rec."No.");
+        FreightSurchargePTE.DeleteAll(true);
     end;
 }

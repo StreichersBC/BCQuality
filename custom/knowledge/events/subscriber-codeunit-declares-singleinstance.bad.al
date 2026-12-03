@@ -15,3 +15,22 @@ codeunit 50901 "SubTBSalesHeaderPTE"
         DefaultsAppliedPTE := true;
     end;
 }
+
+codeunit 50908 "SubCUSalesWarehouseMgtPTE"
+{
+    SingleInstance = true;
+
+    // SingleInstance was added without moving these to locals. The filters on
+    // StockkeepingUnit and the value of InvAvailable carry over to the next event raise.
+    var
+        StockkeepingUnit: Record "Stockkeeping Unit";
+        InvAvailable: Decimal;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Sales Warehouse Mgt.", OnFromSalesLine2ShptLineOnBeforeCreateShipmentLine, '', false, false)]
+    local procedure OnBeforeCreateShipmentLinePTE(SalesLine: Record "Sales Line")
+    begin
+        StockkeepingUnit.SetRange("Item No.", SalesLine."No.");
+        if StockkeepingUnit.FindFirst() then
+            InvAvailable += StockkeepingUnit."Reorder Point";
+    end;
+}
