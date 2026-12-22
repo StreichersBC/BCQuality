@@ -104,7 +104,7 @@ Output conforms to the DO output contract. Every finding this skill emits MUST s
     {
       "id": "microsoft/knowledge/privacy/data-classification-required-on-pii-fields.md",
       "severity": "major",
-      "message": "The new Customer E-Mail table field has no DataClassification property, leaving personal data unclassified.",
+      "message": "The extension classifies the customer's secondary email address as SystemMetadata. It stores customer content; use CustomerContent instead.",
       "location": {
         "file": "src/Sales/Customer.TableExt.al",
         "line": 64,
@@ -120,3 +120,17 @@ Output conforms to the DO output contract. Every finding this skill emits MUST s
   "suppressed": []
 }
 ```
+
+### Before returning
+
+Validate the draft report before returning it. Save it to a temporary file and run
+`tools/Validate-FindingsReport.ps1 -ReportPath <draft> -SourceRoot <review root> -SourcePaths <reviewed files> -RetrievedArticlePaths <every article path whose complete body Get-KnowledgeArticles returned>`
+from the BCQuality root. If it reports errors, correct the draft and validate again; never return a report that fails.
+Common corrections:
+
+- Always include `suppressed`; emit `[]` when nothing was suppressed.
+- Never emit `sub-results` or `skipped-sub-skills` from a leaf, not even as empty arrays.
+- Omit optional fields instead of emitting empty or guessed values. Omit `suggested-code` and set `suggested-code-omission-reason` when there is no safe replacement. Omit `references[].sha` unless you were given the BCQuality commit SHA; never use a helper's content `sha256`.
+- Keep `location.range.start-line` equal to `line`, and `items-evaluated` at most `worklist-size`.
+
+If the validator cannot run, check these rules and the DO contract by hand. Either way this check is self-attestation; the consumer still validates the returned report.
